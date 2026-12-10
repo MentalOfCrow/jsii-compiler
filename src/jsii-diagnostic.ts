@@ -405,7 +405,7 @@ export class JsiiDiagnostic implements ts.Diagnostic {
     name: 'jsii-directive/missing-argument',
   });
 
-  public static readonly JSII_2100_STRUCT_ON_NON_INTERFACE = Code.warning({
+  public static readonly JSII_2100_STRUCT_ON_NON_INTERFACE = Code.error({
     code: 2100,
     formatter: () => 'The "@jsii struct" directive is only applicable to interface declarations.',
     name: 'jsii-directive/struct-on-non-interface',

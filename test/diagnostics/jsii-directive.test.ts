@@ -1,3 +1,4 @@
+import * as ts from 'typescript';
 import { compileJsiiForTest } from '../../src';
 import { compileJsiiForDiagnostics } from '../compiler-helpers';
 
@@ -42,6 +43,18 @@ describe('JSII2100 jsii-directive/struct-on-non-interface', () => {
     const [related] = diag.relatedInformation!;
     expect(related.messageText).toBe('The annotated declaration is here');
     expect(related.file?.text.slice(related.start, related.start! + related.length!)).toBe(annotated);
+  });
+
+  // https://github.com/aws/jsii-compiler/issues/3494
+  test('is an error, like JSII7001 for the @struct hint', () => {
+    const directive = compileJsiiForDiagnostics('/** @jsii struct */ export class Klass {}').find(
+      (d) => d.jsiiCode === 2100,
+    );
+    const hint = compileJsiiForDiagnostics('/** @struct */ export class Klass {}').find((d) => d.jsiiCode === 7001);
+
+    expect(directive?.category).toBe(ts.DiagnosticCategory.Error);
+    expect(directive?.category).toBe(hint?.category);
+    expect(() => compileJsiiForTest('/** @jsii struct */ export class Klass {}')).toThrow('There were compiler errors');
   });
 
   test('is not reported for the @struct hint, which reports JSII7001', () => {
